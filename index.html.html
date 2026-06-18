@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>The Zero-to-Launch Blueprint</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --ink:#16181C;
+    --ink-soft:#3A3D44;
+    --paper:#F2EFE9;
+    --paper-dim:#E8E3D9;
+    --card:#FFFFFF;
+    --gold:#B8935F;
+    --gold-deep:#92703F;
+    --sage:#7A8B7F;
+    --sage-deep:#5C6B60;
+    --crimson:#C44536;
+    --line:#D8D2C4;
+    --shadow: 0 1px 2px rgba(22,24,28,0.04), 0 8px 24px rgba(22,24,28,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+
+  h1,h2,h3,h4{font-family:'Fraunces',serif;font-weight:600;color:var(--ink);margin:0;letter-spacing:-0.01em;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    font-weight:500;
+  }
+  p{margin:0 0 14px 0;}
+  .lead{font-size:18px;color:var(--ink-soft);}
+  a{color:var(--gold-deep);}
+
+  /* ===== HERO ===== */
+  .hero{
+    background:
+      radial-gradient(circle at 18% 20%, rgba(184,147,95,0.16), transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(122,139,127,0.14), transparent 50%),
+      var(--ink);
+    color:var(--paper);
+    padding:88px 0 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(242,239,233,0.035) 1px, transparent 1px);
+    background-size: 100% 28px;
+    pointer-events:none;
+  }
+  .hero .eyebrow{color:var(--gold);}
+  .hero h1{
+    font-size:clamp(36px,5.4vw,64px);
+    line-height:1.04;
+    margin:14px 0 22px;
+    color:#fff;
+    max-width:880px;
+  }
+  .hero .lead{color:#C9C7C2; max-width:640px; font-size:19px;}
+  .hero-meta{
+    display:flex; gap:28px; margin-top:36px; flex-wrap:wrap;
+  }
+  .hero-meta div{border-left:2px solid var(--gold); padding-left:14px;}
+  .hero-meta .num{font-family:'Fraunces',serif; font-size:26px; color:#fff; font-weight:600; display:block;}
+  .hero-meta .lbl{font-size:12.5px; color:#A6A39C; text-transform:uppercase; letter-spacing:0.06em;}
+
+  /* ===== NAV ===== */
+  .toc{
+    background:var(--ink);
+    border-top:1px solid #2A2D33;
+    padding:18px 0;
+    position:sticky; top:0; z-index:50;
+    box-shadow:0 4px 16px rgba(0,0,0,0.18);
+  }
+  .toc .wrap{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none;}
+  .toc .wrap::-webkit-scrollbar{display:none;}
+  .toc a{
+    color:#C9C7C2; text-decoration:none; font-size:13px; font-weight:500;
+    white-space:nowrap; padding:7px 13px; border-radius:20px; font-family:'Inter';
+    transition:.15s;
+  }
+  .toc a:hover{background:rgba(184,147,95,0.18); color:#fff;}
+
+  /* ===== SECTIONS ===== */
+  section{padding:64px 0;}
+  section.alt{background:var(--paper-dim);}
+  .section-head{margin-bottom:36px; max-width:760px;}
+  .section-head h2{font-size:clamp(26px,3.2vw,38px); margin-top:8px;}
+  .section-head .lead{margin-top:10px;}
+
+  /* ===== CARDS / GRIDS (flexbox-based for broad rendering compatibility) ===== */
+  .grid{display:flex; flex-wrap:wrap; gap:18px;}
+  .grid-2 > *{flex:1 1 calc(50% - 9px); min-width:260px;}
+  .grid-3 > *{flex:1 1 calc(33.333% - 12px); min-width:220px;}
+  .grid-4 > *{flex:1 1 calc(25% - 13.5px); min-width:200px;}
+  @media(max-width:900px){.grid-2 > *, .grid-3 > *, .grid-4 > *{flex:1 1 100%;}}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:24px;
+    box-shadow:var(--shadow);
+  }
+  .card h3{font-size:18px; margin-bottom:8px;}
+  .card h4{font-size:15px; margin-bottom:6px;}
+  .tag{
+    display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11px;
+    letter-spacing:0.06em; text-transform:uppercase; padding:4px 9px; border-radius:5px;
+    margin-bottom:10px; font-weight:500;
+  }
+  .tag-free{background:rgba(122,139,127,0.16); color:var(--sage-deep);}
+  .tag-tool{background:rgba(184,147,95,0.16); color:var(--gold-deep);}
+  .tag-warn{background:rgba(196,69,54,0.12); color:var(--crimson);}
+
+  table{width:100%; border-collapse:collapse; background:var(--card); border-radius:10px; overflow:hidden; box-shadow:var(--shadow);}
+  th,td{padding:12px 16px; text-align:left; border-bottom:1px solid var(--line); font-size:14.5px; vertical-align:top;}
+  th{background:var(--ink); color:var(--paper); font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:0.05em; font-weight:500;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(184,147,95,0.05);}
+
+  code, .code{
+    font-family:'JetBrains Mono',monospace; font-size:13px;
+    background:var(--ink); color:#E8E3D9; padding:2px 7px; border-radius:4px;
+  }
+  .prompt-box{
+    background:var(--ink); color:#E8E3D9; border-radius:8px; padding:16px 18px;
+    font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.65;
+    border-left:3px solid var(--gold); margin:10px 0; white-space:pre-wrap;
+  }
+  .prompt-box .label{display:block; color:var(--gold); font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;}
+
+  .callout{border-radius:10px; padding:18px 20px; margin:18px 0; border-left:4px solid;}
+  .callout.gold{background:rgba(184,147,95,0.08); border-color:var(--gold);}
+  .callout.sage{background:rgba(122,139,127,0.1); border-color:var(--sage);}
+  .callout.crimson{background:rgba(196,69,54,0.07); border-color:var(--crimson);}
+  .callout h4{margin-bottom:6px;}
+
+  /* divider */
+  .rule{height:1px; background:var(--line); margin:48px 0; border:none;}
+
+  footer{background:var(--ink); color:#A6A39C; padding:40px 0; text-align:center; font-size:13.5px;}
+  footer strong{color:#fff;}
+
+  /* ===== PIPELINE DIAGRAM (signature element) ===== */
+  .pipeline{
+    display:flex; align-items:stretch; gap:0; overflow-x:auto; padding:24px 4px 36px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .pl-stage{
+    flex:0 0 178px; background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:16px 14px; position:relative; box-shadow:var(--shadow);
+  }
+  .pl-stage .pl-num{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gold-deep); letter-spacing:0.06em;}
+  .pl-stage h4{font-size:14.5px; margin:6px 0 4px;}
+  .pl-stage p{font-size:12.5px; color:var(--ink-soft); margin:0;}
+  .pl-arrow{
+    flex:0 0 34px; display:flex; align-items:center; justify-content:center;
+    color:var(--gold); font-size:20px; position:relative; top:0;
+  }
+  .pl-flow-dot{
+    position:absolute; width:7px; height:7px; border-radius:50%; background:var(--gold);
+    top:50%; left:0; transform:translateY(-50%);
+    animation: flow 3.2s linear infinite;
+    opacity:0.85;
+  }
+  @keyframes flow{
+    0%{left:0; opacity:0;}
+    8%{opacity:1;}
+    92%{opacity:1;}
+    100%{left:100%; opacity:0;}
+  }
+  @media (prefers-reduced-motion: reduce){ .pl-flow-dot{animation:none; display:none;} }
+
+  /* ===== TIMELINE (vertical) ===== */
+  .vtimeline{position:relative; margin-left:14px; padding-left:32px; border-left:2px solid var(--line);}
+  .vt-item{position:relative; margin-bottom:34px;}
+  .vt-item::before{
+    content:""; position:absolute; left:-39px; top:4px; width:14px; height:14px;
+    border-radius:50%; background:var(--gold); border:3px solid var(--paper);
+    box-shadow:0 0 0 2px var(--gold);
+  }
+  .vt-item .vt-phase{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gold-deep); text-transform:uppercase; letter-spacing:0.06em;}
+  .vt-item h3{margin:4px 0 8px; font-size:20px;}
+
+  /* ===== 30-day calendar (flexbox for broad rendering compatibility) ===== */
+  .cal{display:flex; flex-wrap:wrap; gap:10px;}
+  .cal-day{
+    background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 12px 14px;
+    font-size:12.5px; min-height:128px; display:flex; flex-direction:column;
+    flex:1 1 calc(20% - 8px); min-width:160px;
+  }
+  @media(max-width:760px){.cal-day{flex:1 1 calc(50% - 5px);}}
+  .cal-day .d-num{font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--gold-deep);}
+  .cal-day .d-tag{font-family:'JetBrains Mono',monospace; font-size:9.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--sage-deep); margin:2px 0 6px;}
+  .cal-day .d-task{font-size:12px; color:var(--ink-soft); flex:1;}
+  .cal-week-label{
+    flex:1 1 100%; font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--gold-deep); margin:18px 0 4px; padding-top:8px; border-top:1px dashed var(--line);
+  }
+  .cal-week-label:first-child{border-top:none; margin-top:0;}
+
+  /* phase color variants for calendar tags */
+  .d-tag.foundation{color:var(--gold-deep);}
+  .d-tag.content{color:var(--sage-deep);}
+  .d-tag.growth{color:#7E6BAE;}
+  .d-tag.review{color:var(--crimson);}
+
+  ul.clean{margin:0; padding-left:20px;}
+  ul.clean li{margin-bottom:6px; font-size:14.5px;}
+
+  .mini-flow{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; font-family:'JetBrains Mono',monospace;}
+  .mini-flow span.box{background:var(--paper-dim); border:1px solid var(--line); border-radius:6px; padding:5px 10px;}
+  .mini-flow span.arrow{color:var(--gold-deep);}
+
+  .badge-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">An AI-Assisted Growth Experiment · Zero Budget</span>
+    <h1>The Zero-to-Launch Blueprint</h1>
+    <p class="lead">A complete, beginner-proof system for building a professional-looking Instagram account using only free AI tools — from blank profile to a 90-day data-backed verdict on what AI-assisted content can actually do.</p>
+    <div class="hero-meta">
+      <div><span class="num">$0</span><span class="lbl">Tool Budget</span></div>
+      <div><span class="num">~1hr</span><span class="lbl">Daily Time</span></div>
+      <div><span class="num">30</span><span class="lbl">Day Launch Plan</span></div>
+      <div><span class="num">12+</span><span class="lbl">Free AI Tools Mapped</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#how-to-read">How to read this</a>
+    <a href="#test-phase">Phase 0: Aesthetic Test</a>
+    <a href="#identity">Brand Identity</a>
+    <a href="#toolkit">Tool Stack</a>
+    <a href="#pipeline">Production Pipeline</a>
+    <a href="#content">Content System</a>
+    <a href="#calendar">30-Day Plan</a>
+    <a href="#psychology">Growth & Psychology</a>
+    <a href="#mistakes">Avoiding "AI Slop"</a>
+    <a href="#advanced">Advanced Techniques</a>
+    <a href="#results">Realistic Results</a>
+  </div>
+</nav>
+
+<!-- ============ HOW TO READ THIS ============ -->
+<section id="how-to-read">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Orientation</span>
+      <h2>How this blueprint is structured</h2>
+      <p class="lead">You said yes to "let the data decide" on aesthetic — so this plan doesn't lock a visual identity on page one. It runs a real 7-day test first, then builds everything else on top of whichever style actually performs. Everything below assumes zero prior experience.</p>
+    </div>
+    <div class="grid grid-4">
+      <div class="card">
+        <span class="tag tag-tool">Stage 1</span>
+        <h3>Test (Days 1–7)</h3>
+        <p>Run 3 aesthetic directions in parallel at tiny scale, pick a winner using real engagement signals, not guesswork.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Stage 2</span>
+        <h3>Build (Days 8–14)</h3>
+        <p>Lock identity, build the production pipeline, batch your first 2 weeks of content using the AI tool stack.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Stage 3</span>
+        <h3>Launch (Days 15–30)</h3>
+        <p>Post on a fixed schedule, apply organic growth tactics, track analytics, refine based on what the data says.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Stage 4</span>
+        <h3>Evaluate (Day 30+)</h3>
+        <p>Honest read on what worked, what an AI-built account can realistically achieve, and what to do next.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PHASE 0: AESTHETIC TEST ============ -->
+<section class="alt" id="test-phase">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 0 · Days 1–7</span>
+      <h2>Run the aesthetic test before you commit to anything</h2>
+      <p class="lead">Instead of picking cinematic, minimalist, or lifestyle by gut feeling, you'll produce a small "lookbook" of each and let early signal (saves, profile visits, follow-through) tell you which direction has legs. This costs one evening, not a redesign later.</p>
+    </div>
+
+    <div class="callout gold">
+      <h4>Why test instead of choose now</h4>
+      <p style="margin:0;">All three directions you were offered are genuinely viable — that's why the choice felt hard. The cost of testing is ~90 minutes total. The cost of guessing wrong is rebuilding your grid, bio, and habits in week 3. Cheap test, expensive mistake — test wins.</p>
+    </div>
+
+    <h3 style="margin-bottom:14px;">The 3 candidate directions</h3>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag tag-free">Direction A</span>
+        <h3>Cinematic</h3>
+        <p>Moody, film-still aesthetic — desaturated tones, dramatic light, short evocative captions paired with quotes. Reads as "photographer/filmmaker."</p>
+        <p style="font-size:13px;color:var(--ink-soft);"><strong>Best for:</strong> people who enjoy slower, atmospheric storytelling.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-free">Direction B</span>
+        <h3>Minimalist / Abstract</h3>
+        <p>Clean AI-generated shapes, geometric compositions, generous negative space, bold single-word or short-phrase typography overlays.</p>
+        <p style="font-size:13px;color:var(--ink-soft);"><strong>Best for:</strong> fastest to produce, most "designer/studio" coded.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-free">Direction C</span>
+        <h3>Lifestyle-Aspirational</h3>
+        <p>Soft natural tones, calm interiors/nature/objects, warm light, gentle reflective captions. Reads as "curated personal brand."</p>
+        <p style="font-size:13px;color:var(--ink-soft);"><strong>Best for:</strong> broadest mainstream appeal, easiest relatability.</p>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">The 7-day test protocol</h3>
+    <table>
+      <tr><th>Day</th><th>Task</th><th>Time</th><th>What you're measuring</th></tr>
+      <tr><td><strong>1</strong></td><td>Generate 4 sample images in <em>each</em> direction (12 total) using Bing Image Creator / Ideogram (see Toolkit). Same subject prompt, 3 style variations.</td><td>35 min</td><td>Nothing yet — just building the stimulus set.</td></tr>
+      <tr><td><strong>2</strong></td><td>Pick your personal top 4 across all directions. Post 2 to Instagram Stories on a throwaway/friend account or your existing personal account (anonymized) and ask "which do you like more, A or B?" via poll sticker.</td><td>15 min</td><td>Outside-eye preference, not just your own.</td></tr>
+      <tr><td><strong>3</strong></td><td>Search each style's hashtag cluster on Instagram (e.g. #cinematicphotography, #minimalistart, #aestheticlifestyle). Open the top 9 grid posts for each.</td><td>20 min</td><td>Real saturation level — is the lane overcrowded or underserved relative to quality bar?</td></tr>
+      <tr><td><strong>4</strong></td><td>For each direction's top posts found in Day 3, note average likes-to-follower ratio if visible, and read the top 5 comments. What tone do people respond with?</td><td>20 min</td><td>Engagement style: do people comment thoughtfully, or just emoji-react?</td></tr>
+      <tr><td><strong>5</strong></td><td>Honest gut-check: which direction did you enjoy <em>making</em> the most on Day 1? Production sustainability matters more than any single metric.</td><td>10 min</td><td>Your own willingness to repeat this 3x/week for 90 days.</td></tr>
+      <tr><td><strong>6</strong></td><td>Score all three directions using the scorecard below.</td><td>10 min</td><td>Converts gut + data into one decision.</td></tr>
+      <tr><td><strong>7</strong></td><td>Lock the winner. Archive the other two directions' assets — don't delete; they become future "series" content once the account has range.</td><td>10 min</td><td>Decision made. Move to Phase 1: Brand Identity.</td></tr>
+    </table>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Decision scorecard (fill this in on Day 6)</h3>
+    <table>
+      <tr><th>Criterion (weight)</th><th>Direction A — Cinematic</th><th>Direction B — Minimalist</th><th>Direction C — Lifestyle</th></tr>
+      <tr><td><strong>Outside preference</strong> (Story poll results) — 30%</td><td>___ / 10</td><td>___ / 10</td><td>___ / 10</td></tr>
+      <tr><td><strong>Niche saturation</strong> (lower crowding = higher score) — 20%</td><td>___ / 10</td><td>___ / 10</td><td>___ / 10</td></tr>
+      <tr><td><strong>Engagement quality</strong> (comment depth observed) — 20%</td><td>___ / 10</td><td>___ / 10</td><td>___ / 10</td></tr>
+      <tr><td><strong>Your production enjoyment</strong> — 20%</td><td>___ / 10</td><td>___ / 10</td><td>___ / 10</td></tr>
+      <tr><td><strong>Speed to produce</strong> (time per post) — 10%</td><td>___ / 10</td><td>___ / 10</td><td>___ / 10</td></tr>
+      <tr><td><strong>Weighted total</strong></td><td><strong>___</strong></td><td><strong>___</strong></td><td><strong>___</strong></td></tr>
+    </table>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin-top:10px;">Tie-breaker if two directions score within 0.5 of each other: pick the one with higher <em>production enjoyment</em>. An account you'll actually keep making beats a marginally more "optimal" one you abandon by week 4.</p>
+
+    <div class="callout sage">
+      <h4>Hybrid option</h4>
+      <p style="margin:0;">If two directions score closely, you don't have to fully discard one. Many successful broad-appeal accounts run a primary aesthetic (e.g. 70% minimalist) with a recurring secondary series (30% cinematic quote posts) as a sub-theme. This is covered in the Content Pillars section — just know it's a legitimate Day-7 outcome, not just A, B, or C.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BRAND IDENTITY ============ -->
+<section id="identity">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 1 · Days 8–9</span>
+      <h2>Brand identity, before a single post goes up</h2>
+      <p class="lead">Professional-looking accounts share one trait before they share any aesthetic: every visible element (name, bio, picture, grid) was decided on purpose. Nothing is left as a default.</p>
+    </div>
+
+    <h3 style="margin-bottom:14px;">1. Username selection</h3>
+    <div class="grid grid-2">
+      <div class="card">
+        <h4>Rules that signal "professional," not "random account"</h4>
+        <ul class="clean">
+          <li>2–3 real words, no numbers, no underscores if avoidable (e.g. <code>quietframeco</code> not <code>quiet_frame_2024</code>)</li>
+          <li>Evokes the theme without literally describing it (<code>stillhours</code> over <code>dailyaestheticposts</code>)</li>
+          <li>Short enough to read at a glance on a phone — aim for under 15 characters</li>
+          <li>Check the same handle is free on at least one other platform (search it, don't assume) — even if you never use it, availability signals it's not already an established brand you'd be colliding with</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Generation method (free, no tool needed)</h4>
+        <p>Combine one <strong>mood word</strong> + one <strong>concrete noun</strong> from your chosen direction:</p>
+        <table style="margin-top:8px;">
+          <tr><th>Mood</th><th>Noun</th><th>Example</th></tr>
+          <tr><td>quiet, still, soft, late, slow</td><td>frame, hours, light, form, field</td><td>quietframe, lateform</td></tr>
+          <tr><td>pale, faint, low, dim, far</td><td>study, notes, glass, signal</td><td>palestudy, dimsignal</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout gold" style="margin-top:18px;">
+      <h4>Beginner prompt — generating name options with a free AI tool</h4>
+      <p style="margin-bottom:10px;">Use any free chatbot (ChatGPT free tier, or Claude.ai free tier). Paste this:</p>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>Generate 25 Instagram username ideas for an account in the [cinematic photography / minimalist abstract art / lifestyle aesthetic] niche. Rules: 2-3 real words combined, no numbers, no underscores, under 15 characters, should sound like an independent creative studio or photographer's handle, not a meme account or business name. Output as a numbered list only.</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);"><strong>Expected output:</strong> a clean list of 25 candidates. Cross-check your top 5 for availability directly in the Instagram app's signup field (it tells you instantly if taken).</p>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">2. Bio creation — the "curiosity without claims" formula</h3>
+    <p>Your brief specifically asks for attraction <em>without</em> claiming expertise or authority. The bio is where most AI-built accounts fail this — they default to "✨ Visual Storyteller | 📸 Aesthetic Curator | 🌍 Inspiring Daily ✨" which reads as generic and slightly desperate. Use this structure instead:</p>
+    <table>
+      <tr><th>Line</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td>1</td><td>One concrete, specific sensory detail — not a job title</td><td><em>Frames from places I haven't named yet</em></td></tr>
+      <tr><td>2</td><td>An implied ritual or cadence (signals consistency without saying "I post daily")</td><td><em>New one, most days</em></td></tr>
+      <tr><td>3</td><td>A single soft call-to-action or link placeholder</td><td><em>↓ latest</em></td></tr>
+    </table>
+    <div class="callout sage">
+      <h4>Why this works</h4>
+      <p style="margin:0;">Specificity reads as confidence; vagueness-with-emojis reads as a template. "Frames from places I haven't named yet" implies a body of work and an ongoing project — curiosity — without claiming "I am a professional photographer." Authority is implied by restraint, not stated.</p>
+    </div>
+    <div class="callout gold">
+      <h4>Beginner prompt — bio generator</h4>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>Write 8 Instagram bio options (max 150 characters each) for an aesthetic [cinematic / minimalist / lifestyle] visual account. Tone: quiet confidence, no emojis, no claims of expertise ("photographer," "artist," "creator"), no hustle language. Should feel observational and slightly mysterious, like the account is a window into an ongoing project rather than a personal brand pitch. Output as a numbered list.</div>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">3. Profile picture creation</h3>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag tag-tool">Tool: Bing Image Creator</span>
+        <h4>Why this tool</h4>
+        <p>Free, unlimited reasonable use, no watermark, highest quality-to-cost ratio of any free generator for abstract/textural images. Runs on DALL-E 3 under the hood.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Strengths</span>
+        <h4>What it's good at</h4>
+        <p>Abstract textures, single-object close-ups, painterly or film-grain looks — exactly what a profile picture needs (it's viewed at ~110px, so detail-heavy scenes don't read anyway).</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Limitations</span>
+        <h4>Watch for</h4>
+        <p>Struggles with readable small text and precise logo-style geometry. Don't try to generate a "logo with text" here — use Canva for that instead (next section).</p>
+      </div>
+    </div>
+    <div class="callout gold">
+      <h4>Exact prompt for a profile picture (works for all 3 directions — swap the bracket)</h4>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>A single abstract close-up of [Direction A: light falling through fog on dark glass / Direction B: a folded paper sculpture, soft studio shadows, two-tone palette / Direction C: a ceramic cup on a linen surface, morning light], minimal composition, centered, soft focus edges, muted [gold and charcoal / black and white / warm beige and cream] color palette, square crop, no text, no people, high detail, shot on film, subtle grain</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);"><strong>How to use:</strong> go to bing.com/images/create (free Microsoft account login required), paste the prompt, generate 4, pick the one that reads clearly as a small circle — crop test before uploading using Instagram's built-in crop tool when you set it as your profile photo.</p>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">4. Content pillars</h3>
+    <p>A content pillar is a repeatable post <em>type</em> — not a topic. Topics run out; formats don't. Three to four pillars give you enough variety to avoid repetition fatigue while staying simple enough to batch-produce in one sitting.</p>
+    <table>
+      <tr><th>Pillar</th><th>Format</th><th>Cadence</th><th>Job it does</th></tr>
+      <tr><td><strong>Visual Anchor</strong></td><td>Single AI-generated image, no text overlay</td><td>3x/week</td><td>Establishes aesthetic consistency — this is what makes the grid look cohesive at a glance</td></tr>
+      <tr><td><strong>Quote / Thought</strong></td><td>Short text on a designed background (Canva)</td><td>2x/week</td><td>Drives saves and shares — text-based posts get saved 2-3x more than pure imagery on average</td></tr>
+      <tr><td><strong>Carousel Series</strong></td><td>3–6 slide visual story or mini-essay</td><td>1x/week</td><td>Drives longest watch time and strongest algorithmic signal per post</td></tr>
+      <tr><td><strong>Reel / Motion</strong></td><td>5–15 sec looping visual or slideshow-style reel</td><td>1–2x/week</td><td>Reach beyond existing followers — Instagram still prioritizes Reels for non-follower distribution</td></tr>
+    </table>
+    <div class="callout sage">
+      <h4>Why broad-but-structured beats "no theme"</h4>
+      <p style="margin:0;">Your brief wants the theme to stay broad and flexible — that's fine at the topic level (you can post about anything). But the <em>format</em> rotation above needs to stay fixed. Viewers don't bond with "this account posts photography sometimes and quotes sometimes randomly" — they bond with "this account always gives me one of these four experiences." Predictable format, unpredictable subject matter, is the actual formula broad lifestyle/aesthetic accounts use.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TOOL STACK ============ -->
+<section class="alt" id="toolkit">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 1 · The Stack</span>
+      <h2>The complete free AI toolkit</h2>
+      <p class="lead">Six tools cover the entire workflow. Free tiers change their exact limits often, so treat the numbers below as "roughly what to expect in mid-2026," not a contract — always check the in-app limit screen before relying on a tool for a deadline.</p>
+    </div>
+
+    <div class="callout crimson">
+      <h4>One honest warning before the list</h4>
+      <p style="margin:0;">Avoid "mod APK" or "premium unlocked" versions of any app (including CapCut) found outside official app stores or the official website. These are a common malware vector and several surfaced in research for this guide. Every tool below is linked to its official, legitimate free tier only.</p>
+    </div>
+
+    <table>
+      <tr><th>Stage</th><th>Tool</th><th>Free tier reality</th><th>Best for</th><th>Watch out for</th></tr>
+      <tr>
+        <td><strong>Image generation</strong></td>
+        <td>Bing Image Creator <span class="tag tag-free" style="margin:0;">FREE</span></td>
+        <td>Free with a Microsoft account, unlimited generations, with a faster daily "boost" allowance before slowing down. Currently offers DALL-E 3, GPT-4o, and a newer MAI-Image-2e model to choose from.</td>
+        <td>Abstract textures, painterly looks, profile picture, any "Visual Anchor" pillar post.</td>
+        <td>DALL-E 3 is reportedly being phased out soon — if it disappears from the model picker, switch to GPT-4o or MAI-Image-2e in the same tool, prompts still work.</td>
+      </tr>
+      <tr>
+        <td><strong>Graphic design / quote cards</strong></td>
+        <td>Canva Free <span class="tag tag-free" style="margin:0;">FREE</span></td>
+        <td>Full editor, thousands of templates, and limited AI credits monthly — roughly 25 AI text prompts and 50 image-related generations per month on the free plan, resetting monthly.</td>
+        <td>Quote Pillar posts, carousel slide layout, consistent fonts/colors via Brand Kit (free tier includes a basic one).</td>
+        <td>Don't rely on Canva's own AI image generator (Dream Lab) for your main visuals — credits run out fast; use Bing for images, Canva only for layout/text/assembly.</td>
+      </tr>
+      <tr>
+        <td><strong>Captions & ideation</strong></td>
+        <td>ChatGPT Free or Claude Free <span class="tag tag-free" style="margin:0;">FREE</span></td>
+        <td>Both have genuinely usable free tiers with daily message limits that reset.</td>
+        <td>Captions, hashtag brainstorming, content calendar planning, bio/username drafts.</td>
+        <td>Free tiers can rate-limit during peak hours — if one is slow, the other is a ready backup; keep both bookmarked.</td>
+      </tr>
+      <tr>
+        <td><strong>Reels / video editing</strong></td>
+        <td>CapCut <span class="tag tag-free" style="margin:0;">FREE (w/ caveats)</span></td>
+        <td>The core editor — trimming, transitions, multi-track timeline, music — is fully free with no feature walls in the editing workflow itself. A watermark only appears if you use a template, effect, or asset specifically marked with a "Pro" crown icon.</td>
+        <td>Turning your AI images into 5–15 sec motion Reels (pan/zoom/slideshow style), auto-captions.</td>
+        <td>CapCut faced a US app store ban in early 2025; availability has shifted since. If it's unavailable in your region or app store, use Instagram's own built-in Reels editor instead — it's free, has no watermark, and is sufficient for slideshow-style Reels.</td>
+      </tr>
+      <tr>
+        <td><strong>Quote/typography images</strong></td>
+        <td>Canva + Google Fonts <span class="tag tag-free" style="margin:0;">FREE</span></td>
+        <td>Unlimited use — this is manual design work, not an AI credit-limited feature.</td>
+        <td>Designing your repeatable "Quote" template once, then reusing it forever (this is the move pros use — see Pipeline section).</td>
+        <td>None significant — this is the most reliable, unlimited part of the entire stack.</td>
+      </tr>
+      <tr>
+        <td><strong>Scheduling</strong></td>
+        <td>Meta Business Suite (Instagram's own scheduler) <span class="tag tag-free" style="margin:0;">FREE</span></td>
+        <td>Fully free, official, native to Instagram. No watermark or limits issue possible since it's Meta's own product.</td>
+        <td>Queuing your week of content in one sitting instead of remembering to post daily.</td>
+        <td>Reels scheduled in advance sometimes get slightly less reach than posting live — test both during your 30 days.</td>
+      </tr>
+    </table>
+
+    <div class="callout sage" style="margin-top:20px;">
+      <h4>Why this exact stack and not more tools</h4>
+      <p style="margin:0;">Every additional tool is one more login, one more interface to learn, and one more place a free-tier limit can stall you. These six cover 100% of the brief's required workflow (identity, imagery, design, writing, video, distribution) with zero overlap. Resist the urge to add a 7th "shiny" AI tool in week one — depth with six beats breadth across fifteen.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRODUCTION PIPELINE ============ -->
+<section id="pipeline">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 2 · The System</span>
+      <h2>The content production pipeline</h2>
+      <p class="lead">This is the exact sequence every single post runs through, regardless of which content pillar it belongs to. Six stages, six tools, one direction of flow. Once this is a habit, a single post takes 12–20 minutes start to finish.</p>
+    </div>
+
+    <div class="pipeline">
+      <div class="pl-stage">
+        <span class="pl-num">01</span>
+        <h4>Idea Capture</h4>
+        <p>Claude/ChatGPT free — brainstorm 5 post concepts from your content pillars</p>
+      </div>
+      <div class="pl-arrow">→<span class="pl-flow-dot"></span></div>
+      <div class="pl-stage">
+        <span class="pl-num">02</span>
+        <h4>Visual Generation</h4>
+        <p>Bing Image Creator — generate 4 image variants per concept</p>
+      </div>
+      <div class="pl-arrow">→<span class="pl-flow-dot" style="animation-delay:0.8s"></span></div>
+      <div class="pl-stage">
+        <span class="pl-num">03</span>
+        <h4>Selection & Edit</h4>
+        <p>Pick best variant, light edits — crop, color match to past posts</p>
+      </div>
+      <div class="pl-arrow">→<span class="pl-flow-dot" style="animation-delay:1.6s"></span></div>
+      <div class="pl-stage">
+        <span class="pl-num">04</span>
+        <h4>Design Assembly</h4>
+        <p>Canva — drop into your saved template, add type/quote if applicable</p>
+      </div>
+      <div class="pl-arrow">→<span class="pl-flow-dot" style="animation-delay:2.4s"></span></div>
+      <div class="pl-stage">
+        <span class="pl-num">05</span>
+        <h4>Caption Writing</h4>
+        <p>Claude/ChatGPT — draft caption + hashtags, then edit in your own voice</p>
+      </div>
+      <div class="pl-arrow">→<span class="pl-flow-dot" style="animation-delay:3.2s"></span></div>
+      <div class="pl-stage">
+        <span class="pl-num">06</span>
+        <h4>Schedule</h4>
+        <p>Meta Business Suite — queue to the planned slot, don't post on impulse</p>
+      </div>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:8px;">
+      <div class="card">
+        <h4>For Reels, insert a 4.5 stage</h4>
+        <p style="margin:0;">Between Design Assembly and Caption Writing, route the finished still image(s) into <strong>CapCut</strong> for a 5–15 second pan/zoom/slideshow motion treatment with auto-captions, then continue to caption writing as normal.</p>
+      </div>
+      <div class="card">
+        <h4>For Carousels, batch stage 2–4</h4>
+        <p style="margin:0;">Generate and design all 3–6 slides together before moving to caption — carousels need visual continuity between slides, which is easier to maintain in one uninterrupted sitting.</p>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Batching: the actual time-saver</h3>
+    <p>Don't run this pipeline once per post per day — that's how the habit dies in week two. Instead, run all six stages once per week, producing 5–7 posts in a single ~90-minute session (your 1hr/day budget covers a slightly shorter version, see the weekly batching table below).</p>
+    <table>
+      <tr><th>Session</th><th>Stage focus</th><th>Output</th><th>Time</th></tr>
+      <tr><td>Sunday — Session 1</td><td>Stages 1–2 for the whole week (idea + image generation)</td><td>5–7 raw image sets</td><td>35–40 min</td></tr>
+      <tr><td>Sunday — Session 2 (or Monday)</td><td>Stages 3–4 for the whole week (select, edit, design)</td><td>5–7 finished visuals</td><td>30–35 min</td></tr>
+      <tr><td>Throughout the week</td><td>Stage 5 daily, fresh (captions read more natural written close to posting)</td><td>1 caption/day</td><td>5–8 min/day</td></tr>
+      <tr><td>Sunday — Session 1</td><td>Stage 6 — schedule entire week at once</td><td>Full week queued</td><td>10 min</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ CONTENT SYSTEM ============ -->
+<section class="alt" id="content">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 2 · Execution Detail</span>
+      <h2>Building each post type</h2>
+      <p class="lead">One detailed walkthrough per format, with copy-paste prompts. Run the Phase 0 winning direction through whichever applies.</p>
+    </div>
+
+    <h3 style="margin-bottom:14px;">Carousels (the highest-leverage format)</h3>
+    <div class="grid grid-2">
+      <div class="card">
+        <h4>Why carousels matter most</h4>
+        <p style="margin:0;">A carousel keeps someone on your post longer (they swipe through multiple slides), and watch-time/dwell-time is one of the strongest signals Instagram's algorithm rewards. They also get saved more than single images because slide 1 can promise something slides 2–6 deliver.</p>
+      </div>
+      <div class="card">
+        <h4>The reliable 5-slide structure</h4>
+        <p style="margin:0;">Slide 1: hook/question (text-only, no image needed). Slides 2–4: payoff, one idea per slide. Slide 5: closing thought or soft prompt ("save this for later"). This structure works whether the topic is photography, an abstract idea, or a lifestyle reflection.</p>
+      </div>
+    </div>
+    <div class="callout gold">
+      <h4>Beginner prompt — carousel content generator</h4>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>Create a 5-slide Instagram carousel outline on the topic of [insert topic, e.g. "the value of doing nothing" / "what makes a photo feel cinematic" / "small rituals that change a day"]. Slide 1 is a hook headline under 8 words. Slides 2-4 each have one short idea (max 15 words) that builds on the last. Slide 5 is a closing line plus a soft call to save or share. Tone: quiet, reflective, no hustle-culture language, no emojis. Output as a numbered list, one line per slide.</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);"><strong>Then:</strong> open Canva → search "Instagram Carousel" templates → pick one matching your locked aesthetic → paste one line of output per slide → swap the template's stock photo for one of your Bing-generated images on slides 2–4.</p>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Reels</h3>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="tag tag-tool">Format 1</span>
+        <h4>Slideshow Reel</h4>
+        <p>3–6 of your AI-generated stills with slow pan/zoom (Ken Burns effect) and a trending or mood-matched audio track. Easiest to produce, reuses existing image assets.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Format 2</span>
+        <h4>Quote Reveal</h4>
+        <p>A single quote typed on-screen letter by letter or line by line over a looping abstract background. High save rate, very fast to produce in CapCut's text animation presets.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-tool">Format 3</span>
+        <h4>Behind-the-Concept</h4>
+        <p>3–4 second clips showing the "before" (a plain prompt) and "after" (the finished AI image), demonstrating process. Genuinely novel content, not widely saturated yet.</p>
+      </div>
+    </div>
+    <div class="callout gold">
+      <h4>Beginner walkthrough — your first slideshow Reel in CapCut</h4>
+      <ol style="margin:0; padding-left:20px; font-size:14.5px;">
+        <li style="margin-bottom:6px;">Open CapCut → New Project → import 4–5 finished images from your week's batch.</li>
+        <li style="margin-bottom:6px;">Drag each to the timeline, set each clip to 2.5–3 seconds.</li>
+        <li style="margin-bottom:6px;">Tap each clip → Animation → choose a slow "Zoom In" or "Zoom Out" (avoid spins/flashy ones — calm motion matches a premium aesthetic).</li>
+        <li style="margin-bottom:6px;">Add a transition between clips: choose "Dissolve" or "Fade," not a flashy swipe.</li>
+        <li style="margin-bottom:6px;">Add Audio → search the built-in free library for "ambient" or "lofi" — avoid anything with vocals competing with a caption.</li>
+        <li style="margin-bottom:6px;">Export at 1080p (free tier default, fine for Instagram).</li>
+      </ol>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Captions</h3>
+    <p>The biggest "obviously AI" tell is a caption that sounds like marketing copy. Use AI to draft, then always do one human edit pass.</p>
+    <div class="callout gold">
+      <h4>Beginner prompt — caption generator</h4>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>Write 3 short Instagram captions (under 40 words each) for a photo of [describe the image]. Tone: understated, observational, first-person but not oversharing, no emojis, no hashtag mentions, no exclamation points. Avoid words like "vibe," "journey," "unleash," or "elevate." Each caption should feel like a private thought, not a marketing line.</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);"><strong>The human pass (mandatory, takes 60 seconds):</strong> read the 3 options aloud. Delete the one phrase that sounds least like something you'd actually say. Replace it with your own words. This single edit is what separates a caption that reads as written-by-a-person from one that reads as generated.</p>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Hashtag research</h3>
+    <table>
+      <tr><th>Tier</th><th>Follower range of tag</th><th>How many to use</th><th>Purpose</th></tr>
+      <tr><td>Broad</td><td>500k+ posts</td><td>2–3</td><td>Long-tail discovery over time, low odds of ranking but high search volume</td></tr>
+      <tr><td>Mid</td><td>50k–500k posts</td><td>5–7</td><td>Best realistic chance of appearing in a tag's Top/Recent feed early on</td></tr>
+      <tr><td>Niche</td><td>Under 50k posts</td><td>3–5</td><td>Highest odds of ranking and reaching genuinely interested viewers</td></tr>
+    </table>
+    <div class="callout gold">
+      <h4>Beginner prompt — hashtag brainstorm starting point</h4>
+      <div class="prompt-box"><span class="label">Copy this prompt</span>List 20 Instagram hashtags relevant to [cinematic photography / minimalist art / aesthetic lifestyle] content, grouped into three tiers: broad (very high competition), mid-size, and niche (lower competition, highly specific). For each, briefly note what kind of content typically ranks there.</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:var(--ink-soft);"><strong>Verify before use:</strong> AI-suggested hashtags can be outdated or banned/restricted. Type each into Instagram's own search bar first — it shows live post counts and flags if a tag is currently restricted.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 30-DAY PLAN ============ -->
+<section id="calendar">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The Launch Plan</span>
+      <h2>30 days, day by day</h2>
+      <p class="lead">Every task fits inside your ~1hr/day budget. Days 1–7 are the aesthetic test from Phase 0; the account doesn't go live publicly until Day 9.</p>
+    </div>
+
+    <div class="cal">
+      <div class="cal-week-label">Week 1 — Foundation & Test</div>
+      <div class="cal-day"><span class="d-num">1</span><span class="d-tag foundation">setup</span><span class="d-task">Create Microsoft account for Bing Image Creator + bookmark Claude/ChatGPT free. Generate 12 test images (4 per direction).</span></div>
+      <div class="cal-day"><span class="d-num">2</span><span class="d-tag foundation">test</span><span class="d-task">Pick top 4 images. Run informal outside-opinion poll (Stories poll sticker or ask 3 friends).</span></div>
+      <div class="cal-day"><span class="d-num">3</span><span class="d-tag foundation">research</span><span class="d-task">Browse hashtag clusters for all 3 directions. Note saturation + quality bar.</span></div>
+      <div class="cal-day"><span class="d-num">4</span><span class="d-tag foundation">research</span><span class="d-task">Read top comments on leading posts in each direction. Note engagement tone.</span></div>
+      <div class="cal-day"><span class="d-num">5</span><span class="d-tag foundation">reflect</span><span class="d-task">Gut-check which direction you enjoyed producing most on Day 1.</span></div>
+      <div class="cal-day"><span class="d-num">6</span><span class="d-tag foundation">decide</span><span class="d-task">Fill in the Decision Scorecard. Lock your winning direction.</span></div>
+      <div class="cal-day"><span class="d-num">7</span><span class="d-tag foundation">decide</span><span class="d-task">Archive other directions' assets. Write one sentence describing your locked aesthetic in plain language.</span></div>
+
+      <div class="cal-week-label">Week 2 — Identity & First Batch</div>
+      <div class="cal-day"><span class="d-num">8</span><span class="d-tag foundation">identity</span><span class="d-task">Generate username options (prompt provided). Check availability. Create the Instagram account.</span></div>
+      <div class="cal-day"><span class="d-num">9</span><span class="d-tag foundation">identity</span><span class="d-task">Generate + set profile picture. Write and set bio using the 3-line formula.</span></div>
+      <div class="cal-day"><span class="d-num">10</span><span class="d-tag foundation">identity</span><span class="d-task">Switch to a Professional/Creator account in Instagram settings (unlocks analytics — needed later).</span></div>
+      <div class="cal-day"><span class="d-num">11</span><span class="d-tag content">design</span><span class="d-task">Build your reusable Canva Quote template (fonts, colors, layout) — this gets reused for months.</span></div>
+      <div class="cal-day"><span class="d-num">12</span><span class="d-tag content">produce</span><span class="d-task">Run Pipeline Stages 1–2 for your first 5 posts (idea + image generation).</span></div>
+      <div class="cal-day"><span class="d-num">13</span><span class="d-tag content">produce</span><span class="d-task">Run Pipeline Stages 3–4 (select, edit, design assembly) for the same 5 posts.</span></div>
+      <div class="cal-day"><span class="d-num">14</span><span class="d-tag content">produce</span><span class="d-task">Write all 5 captions. Schedule the first week via Meta Business Suite.</span></div>
+
+      <div class="cal-week-label">Week 3 — Launch & Engage</div>
+      <div class="cal-day"><span class="d-num">15</span><span class="d-tag growth">launch</span><span class="d-task"><strong>First public post goes live.</strong> Spend 15 min after posting engaging genuinely with 10 accounts in your niche (see Growth section).</span></div>
+      <div class="cal-day"><span class="d-num">16</span><span class="d-tag growth">engage</span><span class="d-task">No new post today. 20 min of genuine engagement on niche hashtags/accounts.</span></div>
+      <div class="cal-day"><span class="d-num">17</span><span class="d-tag content">post</span><span class="d-task">Post #2 (Quote pillar). Engage 15 min.</span></div>
+      <div class="cal-day"><span class="d-num">18</span><span class="d-tag growth">engage</span><span class="d-task">Check early Insights (reach, profile visits) on posts #1–2. Note, don't react yet — too early for conclusions.</span></div>
+      <div class="cal-day"><span class="d-num">19</span><span class="d-tag content">post</span><span class="d-task">Post #3 (Carousel — your first one). Engage 15 min.</span></div>
+      <div class="cal-day"><span class="d-num">20</span><span class="d-tag content">batch</span><span class="d-task">Batch produce next week's 5 posts (Stages 1–4) in one session.</span></div>
+      <div class="cal-day"><span class="d-num">21</span><span class="d-tag growth">post</span><span class="d-task">Post #4 (Reel — your first one). Engage 15 min.</span></div>
+
+      <div class="cal-week-label">Week 4 — Refine & Evaluate</div>
+      <div class="cal-day"><span class="d-num">22</span><span class="d-tag review">analyze</span><span class="d-task">Open Insights. Identify your single best-performing post so far and one likely reason why.</span></div>
+      <div class="cal-day"><span class="d-num">23</span><span class="d-tag content">post</span><span class="d-task">Post #5 — intentionally similar in format to your best performer from Day 22.</span></div>
+      <div class="cal-day"><span class="d-num">24</span><span class="d-tag growth">engage</span><span class="d-task">20 min engagement. Reply to every comment you've received so far if you haven't already.</span></div>
+      <div class="cal-day"><span class="d-num">25</span><span class="d-tag content">post</span><span class="d-task">Post #6 (Carousel #2). Engage 15 min.</span></div>
+      <div class="cal-day"><span class="d-num">26</span><span class="d-tag content">batch</span><span class="d-task">Batch produce final stretch content for days 27–30.</span></div>
+      <div class="cal-day"><span class="d-num">27</span><span class="d-tag growth">post</span><span class="d-task">Post #7 (Reel #2). Engage 15 min.</span></div>
+      <div class="cal-day"><span class="d-num">28</span><span class="d-tag review">post</span><span class="d-task">Post #8. Begin drafting your Day 30 review notes as you go.</span></div>
+      <div class="cal-day"><span class="d-num">29</span><span class="d-tag review">review</span><span class="d-task">Full Insights review: best/worst post, follower growth curve shape, save rate by pillar.</span></div>
+      <div class="cal-day"><span class="d-num">30</span><span class="d-tag review">decide</span><span class="d-task"><strong>30-Day Verdict.</strong> Decide what to keep, cut, or change for Days 31–60 using the Realistic Results section.</span></div>
+    </div>
+
+    <div class="callout sage" style="margin-top:24px;">
+      <h4>Measurable objectives checkpoint (Day 30)</h4>
+      <p style="margin:0;">By Day 30, with consistent execution, reasonable internal targets are: 8–12 posts published, profile visit-to-follow conversion data from Insights, at least one post that meaningfully outperformed your average (your "format signal"), and a working production habit under 60 minutes/day. Follower count is intentionally not the headline metric yet — see Realistic Results for why.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PSYCHOLOGY & GROWTH ============ -->
+<section class="alt" id="psychology">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 3</span>
+      <h2>Audience psychology & organic growth</h2>
+      <p class="lead">Your brief asks for attraction through quality and consistency, not aggressive tactics. Here's the psychology behind why that actually works, and the specific organic methods that match it.</p>
+    </div>
+
+    <h3 style="margin-bottom:14px;">Why restraint reads as premium</h3>
+    <div class="grid grid-3">
+      <div class="card">
+        <h4>Scarcity of explanation</h4>
+        <p style="margin:0;">Accounts that explain themselves ("I post daily inspiration!") feel like they're trying to convince you of their value. Accounts that simply demonstrate consistent quality let the viewer reach the conclusion themselves — and self-reached conclusions feel more true and create stronger attachment.</p>
+      </div>
+      <div class="card">
+        <h4>Pattern recognition reward</h4>
+        <p style="margin:0;">Humans are wired to find consistent patterns satisfying. A grid where every post shares a color palette, mood, and format rhythm gives the brain a small reward each time it confirms the pattern — this is a real part of why minimal, cohesive grids outperform inconsistent ones, independent of any single image's individual quality.</p>
+      </div>
+      <div class="card">
+        <h4>Curiosity gaps, not cliffhangers</h4>
+        <p style="margin:0;">"New one, most days" in a bio implies an ongoing body of work without demanding anything. It opens a small curiosity gap (what's the next one going to be?) without the manipulative feel of "you won't believe what's coming next."</p>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Organic growth methods (matched to a quiet-confidence brand)</h3>
+    <table>
+      <tr><th>Method</th><th>How to do it</th><th>Time/day</th><th>Why it fits this brand voice</th></tr>
+      <tr><td><strong>Genuine engagement</strong></td><td>Spend 10–15 min/day leaving specific, thoughtful comments (not "🔥" or "nice!") on 8–10 accounts in adjacent niches.</td><td>15 min</td><td>Reads as a real person who pays attention, not a bot farming follow-backs.</td></tr>
+      <tr><td><strong>Hashtag placement</strong></td><td>Use the 3-tier hashtag system from the Content section on every post.</td><td>0 (built into pipeline)</td><td>Passive discovery — no outreach required, fits a low-key presence.</td></tr>
+      <tr><td><strong>Collaborative reposting (with credit)</strong></td><td>Occasionally feature/credit other small aesthetic accounts in your niche via Stories, tagging them.</td><td>5 min, 1–2x/week</td><td>Builds real relationships rather than transactional follow-for-follow exchanges.</td></tr>
+      <tr><td><strong>Reply to every comment</strong></td><td>Respond to all comments you receive, ideally with a genuine follow-up thought, not just "thanks!"</td><td>5–10 min</td><td>Signals there's a real person behind the account without breaking the curated tone.</td></tr>
+      <tr><td><strong>Consistent posting time</strong></td><td>Pick one or two windows (test via Insights once you have data) and stick to them.</td><td>0 (scheduling)</td><td>Reliability is itself part of the "professional" signal — viewers notice when an account is dependable.</td></tr>
+    </table>
+
+    <div class="callout crimson">
+      <h4>What to avoid entirely</h4>
+      <p style="margin:0;">Follow/unfollow schemes, comment pods, engagement-bait captions ("tag someone who needs this"), buying followers or engagement, and mass-following strangers. All of these are detectable by both viewers and Instagram's systems, and they directly contradict the "quality and consistency, not aggressive marketing" goal stated in your brief.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MISTAKES ============ -->
+<section id="mistakes">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Quality Control</span>
+      <h2>Why AI-generated accounts look obviously artificial</h2>
+      <p class="lead">Most "AI account" tells aren't about image quality anymore — generators are good now. They're about patterns a human curator would naturally avoid but an unsupervised pipeline doesn't catch.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>Perfect, sterile consistency</h4>
+        <p style="margin:0;"><strong>The tell:</strong> every single image has identical lighting, identical composition, zero variation. <strong>The fix:</strong> deliberately vary composition (centered vs. off-center, close vs. wide) within your consistent color palette — consistency in mood, not in literal layout.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>Caption-image mismatch</h4>
+        <p style="margin:0;"><strong>The tell:</strong> a generic AI caption that could sit under any image, suggesting no one actually looked at the photo. <strong>The fix:</strong> the mandatory human-edit pass (Content section) — always reference one specific, concrete detail visible in that exact image.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>Marketing-voice captions</h4>
+        <p style="margin:0;"><strong>The tell:</strong> words like "elevate," "unleash," "journey," "vibe," excessive exclamation points, emoji strings. <strong>The fix:</strong> the negative-prompt list included in the caption prompt earlier; read every caption aloud before posting — if you wouldn't say it to a friend, cut it.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>Posting cadence that's inhumanly exact</h4>
+        <p style="margin:0;"><strong>The tell:</strong> a post at literally 9:00:00am every single day, forever. <strong>The fix:</strong> stay within a window ("morning" or "between 8–10am") rather than a single robotic timestamp.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>No visible point of view</h4>
+        <p style="margin:0;"><strong>The tell:</strong> content that's aesthetically nice but says nothing — no recurring perspective, opinion, or recognizable "voice" across posts. <strong>The fix:</strong> let one or two genuine opinions or recurring observations surface over time, even subtly; humans have a perspective, content mills don't.</p>
+      </div>
+      <div class="card">
+        <span class="tag tag-warn">Mistake</span>
+        <h4>AI image artifacts left uncorrected</h4>
+        <p style="margin:0;"><strong>The tell:</strong> garbled text in the background, slightly-off hands/objects, an uncanny repeated texture. <strong>The fix:</strong> always view each generated image at full size before using it — discard or regenerate anything with visible artifacts rather than hoping no one notices.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ADVANCED TECHNIQUES ============ -->
+<section class="alt" id="advanced">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Phase 3 · Pro Layer</span>
+      <h2>Advanced techniques professional creators actually use</h2>
+      <p class="lead">These separate "good AI-assisted account" from "account nobody can tell is AI-assisted." Layer these in once your Week 1–2 habit is stable — trying all of them on Day 1 will overwhelm the system you just built.</p>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="card">
+        <h4>A consistent color grade, not just a consistent prompt</h4>
+        <p style="margin:0;">Run every finished image through the same simple Canva adjustment preset (a slight warmth boost, or a fixed contrast curve) before posting. This single step does more for "looks like one curated body of work" than any single prompt trick — it's the actual technique professional photographers use across mismatched shoots.</p>
+      </div>
+      <div class="card">
+        <h4>Imperfection as a deliberate choice</h4>
+        <p style="margin:0;">Add a small amount of film grain, a slightly off-center crop, or a barely-there vignette to otherwise-perfect AI images. Genuine human-shot photography is never perfectly centered or perfectly clean — controlled imperfection signals "captured," not "generated."</p>
+      </div>
+      <div class="card">
+        <h4>A recurring visual motif</h4>
+        <p style="margin:0;">Pick one small recurring element (a specific shade of light, a particular object type, a consistent corner-of-frame detail) that appears across many posts without being explained. Long-time followers notice and feel "in on it" — this is a real technique behind accounts with disproportionately loyal comment sections.</p>
+      </div>
+      <div class="card">
+        <h4>Caption length variance</h4>
+        <p style="margin:0;">Don't make every caption the same length. Mix one-word captions, two-line captions, and occasional longer reflective ones. Uniform caption length across dozens of posts is a subtle but real "automated" tell.</p>
+      </div>
+      <div class="card">
+        <h4>Strategic imperfection in posting times</h4>
+        <p style="margin:0;">Occasionally post slightly off-schedule, or skip a planned day entirely once in a while (then acknowledge it lightly if relevant — "took a few days off, back now"). A flawless, never-missed schedule for months is itself slightly inhuman.</p>
+      </div>
+      <div class="card">
+        <h4>Content repurposing without obvious recycling</h4>
+        <p style="margin:0;">Turn one carousel into 3 standalone quote posts weeks later, or animate a still image into a Reel a month after its original post. Reframe rather than literally repost — change the crop, pairing text, or context so each repurposed piece feels native to its new format.</p>
+      </div>
+    </div>
+
+    <div class="rule"></div>
+
+    <h3 style="margin-bottom:14px;">Analytics tracking — what to actually watch</h3>
+    <table>
+      <tr><th>Metric (in Instagram Insights)</th><th>What it tells you</th><th>Check how often</th></tr>
+      <tr><td>Saves per post</td><td>The strongest signal of perceived value — more reliable than likes for judging real quality</td><td>Weekly</td></tr>
+      <tr><td>Profile visits from a post</td><td>Whether content is intriguing enough to make someone want to know more about the account</td><td>Weekly</td></tr>
+      <tr><td>Follows from a post</td><td>Profile visit → follow conversion; if visits are high but follows are low, the bio/grid isn't closing the loop</td><td>Weekly</td></tr>
+      <tr><td>Reach: followers vs. non-followers</td><td>Whether you're growing beyond your existing audience (the real growth question)</td><td>Bi-weekly</td></tr>
+      <tr><td>Average watch time (Reels)</td><td>Whether the first 1–2 seconds are hooking attention before scroll-past</td><td>Weekly</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ REALISTIC RESULTS ============ -->
+<section id="results">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The Honest Part</span>
+      <h2>What to realistically expect at 30, 60, and 90 days</h2>
+      <p class="lead">This is a real experiment, not a guaranteed-growth funnel — treat any blueprint that promises specific follower numbers with suspicion. Here's a grounded read based on how broad-appeal aesthetic accounts typically actually grow with consistent, organic-only effort and zero ad spend.</p>
+    </div>
+
+    <div class="vtimeline">
+      <div class="vt-item">
+        <span class="vt-phase">Day 30</span>
+        <h3>Proof of system, not proof of growth</h3>
+        <p>Realistically: a few hundred followers at most if starting from zero with no existing audience or network to draw from, possibly far fewer — and that's fine. The real Day 30 win is a working production habit, a locked aesthetic identity validated by actual data, your first signal about which content pillar resonates, and a clear read on whether 1hr/day is sustainable for you. Engagement rate (not follower count) is the metric that actually predicts whether Day 60–90 will compound.</p>
+      </div>
+      <div class="vt-item">
+        <span class="vt-phase">Day 60</span>
+        <h3>The compounding-or-plateau fork</h3>
+        <p>If your best-performing format from Days 1–30 has been doubled down on, and posting consistency held, growth in month two is typically non-linear — small accounts often see one post meaningfully outperform the rest and create a step-change in reach, rather than steady linear gains. Equally common: a plateau, because the algorithm has gathered enough signal to categorize the account and distribution stabilizes. Both outcomes are normal and neither one is final at this stage.</p>
+      </div>
+      <div class="vt-item">
+        <span class="vt-phase">Day 90</span>
+        <h3>A real verdict on the experiment</h3>
+        <p>By day 90, you'll have enough data (roughly 25–35 posts) to answer the actual research question: can a beginner, using only free AI tools and ~1hr/day, produce an account that reads as professional and grows organically? The honest range of outcomes spans anywhere from a stalled account (if consistency lapsed) to a genuinely engaged niche community in the low thousands. What almost never happens organically in 90 days without paid promotion or a viral breakout: tens of thousands of followers. Be skeptical of any source claiming otherwise as a "typical" outcome.</p>
+      </div>
+    </div>
+
+    <div class="callout sage">
+      <h4>The variable that matters more than any tool</h4>
+      <p style="margin:0;">Across every version of this kind of experiment, the single biggest determinant of outcome isn't which AI tool was used — it's whether posting stayed consistent through the unglamorous middle weeks when growth feels flat. The entire structure of this blueprint (batching, a fixed weekly rhythm, a 1hr/day budget) is designed around protecting that consistency, because it's the actual lever, not a secret prompt or tool.</p>
+    </div>
+
+    <div class="callout gold">
+      <h4>One honest closing note on the brief's framing</h4>
+      <p style="margin:0;">You asked for an account that attracts attention without explicitly claiming expertise. Worth naming directly: this works as a content style and growth strategy, but if the account ever earns money, gets sponsorships, or is presented as something other than what it is, ordinary honesty and (depending on your country) advertising-disclosure norms still apply. Subtlety in tone is a legitimate creative choice; misrepresentation of what the account actually is would not be.</p>
+    </div>
+  </div>
+</section>
+
+<div id="content-root"></div>
+
+<footer>
+  <div class="wrap">
+    Built as a strategic experiment framework — <strong>not</strong> a guarantee. Instagram's algorithm, free-tool limits, and your own consistency are the real variables. Re-test assumptions every 30 days.
+  </div>
+</footer>
+
+</body>
+</html>
